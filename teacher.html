@@ -15,13 +15,13 @@
    databaseURL 줄이 꼭 있어야 합니다.
    ===================================================================== */
 const firebaseConfig = {
-  apiKey: "AIzaSyAzNhkFO8L5y_10YGk5UJWqEdYDLI8CTGI",
-  authDomain: "multiplying-decimals.firebaseapp.com",
-  databaseURL: "https://multiplying-decimals-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "multiplying-decimals",
-  storageBucket: "multiplying-decimals.firebasestorage.app",
-  messagingSenderId: "425893852691",
-  appId: "1:425893852691:web:1802d7efd88938c34a31e6"
+  apiKey: "AIzaSyDLski5YzYF3u1HU-S1B7c9SLTlB3w21uU",
+  authDomain: "zombie-math-c6ec8.firebaseapp.com",
+  databaseURL: "https://zombie-math-c6ec8-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "zombie-math-c6ec8",
+  storageBucket: "zombie-math-c6ec8.firebasestorage.app",
+  messagingSenderId: "497284640173",
+  appId: "1:497284640173:web:b9d6b73b08b683a029c524"
 };
 </script>
 <style>
@@ -661,11 +661,11 @@ function teacherSetup(){
       let code, tries = 0;
       do{
         code = String(rand(1000,9999));
-        const snap = await db.ref('rooms/'+code+'/created').get();
+        const snap = await db.ref('mathRooms/'+code+'/created').get();
         if(!snap.exists()) break;
       }while(++tries < 20);
       const units = Object.keys(UNITS).filter(k=>selUnits.includes(k));
-      await db.ref('rooms/'+code).set({
+      await db.ref('mathRooms/'+code).set({
         created: Date.now(), phase:'lobby', qi:0,
         units, showPts: false, questions: makeQuestions(units)
       });
@@ -681,7 +681,7 @@ function teacherSetup(){
 function teacherEnter(code){
   if(tRef) tRef.off();
   tKey = '';
-  tRef = db.ref('rooms/'+code);
+  tRef = db.ref('mathRooms/'+code);
   tRef.on('value', snap=>{
     const room = snap.val();
     if(!room || !room.units){ store.del('mr_teacher_room'); showHome(); return; }
@@ -832,9 +832,9 @@ function studentJoinScreen(){
     if(!(num>=1 && num<=MAXNUM)){ $('msg').textContent=`번호는 1~${MAXNUM} 사이로 입력하세요.`; return; }
     $('join').disabled = true;
     try{
-      const snap = await db.ref('rooms/'+code+'/created').get();
+      const snap = await db.ref('mathRooms/'+code+'/created').get();
       if(!snap.exists()){ $('msg').textContent='그런 방이 없어요. 코드를 다시 확인하세요.'; $('join').disabled=false; return; }
-      await db.ref(`rooms/${code}/students/${num}`).set(true);
+      await db.ref(`mathRooms/${code}/students/${num}`).set(true);
       store.set('mr_student', JSON.stringify({code, num}));
       studentEnter(code, num);
     }catch(e){ $('msg').textContent='접속하지 못했어요. ('+e.message+')'; $('join').disabled=false; }
@@ -844,8 +844,8 @@ function studentJoinScreen(){
 function studentEnter(code, num){
   if(sRef) sRef.off();
   sCode = code; sNum = num; sKey = '';
-  db.ref(`rooms/${code}/students/${num}`).set(true);
-  sRef = db.ref('rooms/'+code);
+  db.ref(`mathRooms/${code}/students/${num}`).set(true);
+  sRef = db.ref('mathRooms/'+code);
   sRef.on('value', snap=>{
     const room = snap.val();
     if(!room || !room.units){ store.del('mr_student'); showHome(); return; }
@@ -988,7 +988,7 @@ function drawPick(room){
     }
     $('submitBtn').disabled = true;
     try{
-      await db.ref(`rooms/${sCode}/answers/${room.qi}/s${sNum}`).set({choice:sChoice, ans});
+      await db.ref(`mathRooms/${sCode}/answers/${room.qi}/s${sNum}`).set({choice:sChoice, ans});
       sChoice = null; sDraft = null;
     }catch(e){ $('msg').textContent='제출하지 못했어요. 다시 눌러 주세요.'; $('submitBtn').disabled=false; }
   };
